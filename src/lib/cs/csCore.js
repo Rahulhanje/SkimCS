@@ -1,4 +1,5 @@
 import { el, createSvg, drawBox, setMetrics } from "../svgUtils.js";
+import { renderCodeBlock, bindCodeBlock } from "../codeBlock.js";
 
 export const CS_TOPICS = [
   /* ==================== 1. DBMS (5 CHAPTERS) ==================== */
@@ -882,8 +883,9 @@ export function createCsTopicConcept(ctx, topic) {
 
     ctx.guideBody.innerHTML = `
       <div class="guide-callout">${topic.summary}</div>
-      <pre class="code-snippet">${topic.code.replace(/</g, "&lt;")}</pre>
+      ${renderCodeBlock(topic.code, "sim-code")}
     `;
+    bindCodeBlock(ctx.guideBody, topic.code, "sim-code");
   }
 
   function renderControls() {
@@ -923,7 +925,6 @@ export function createCsTopicConcept(ctx, topic) {
 }
 
 export function renderCsReadMode(container, t) {
-  const escCode = t.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   container.innerHTML = `
     <div class="read-card">
       <h2>Core Summary <span class="read-tag">${t.tag}</span></h2>
@@ -947,10 +948,7 @@ export function renderCsReadMode(container, t) {
 
     <div class="read-card">
       <h2>Reference Snippet / Diagram <span class="read-tag">NOTES</span></h2>
-      <div class="read-code-wrap">
-        <button class="copy-code-btn" id="btn-copy-code">Copy</button>
-        <pre class="read-code">${escCode}</pre>
-      </div>
+      ${renderCodeBlock(t.code, "cs-code")}
     </div>
 
     <div class="read-card">
@@ -969,12 +967,5 @@ export function renderCsReadMode(container, t) {
     </div>
   `;
 
-  const copyBtn = document.getElementById("btn-copy-code");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard?.writeText(t.code);
-      copyBtn.textContent = "Copied!";
-      setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
-    });
-  }
+  bindCodeBlock(container, t.code, "cs-code");
 }

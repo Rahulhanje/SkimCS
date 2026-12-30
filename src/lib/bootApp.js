@@ -58,6 +58,7 @@ import { DSA_PATTERNS, createDsaPatternConcept, renderDsaReadMode } from "./dsa/
 import { createGodModeDsaConcept, renderGodModeReadMode } from "./dsa/godMode.js";
 import { CS_TOPICS, createCsTopicConcept, renderCsReadMode } from "./cs/csCore.js";
 import { OOPS_TOPICS } from "./cs/oopsTopics.js";
+import { OOPS_THEORY, renderTheoryMode } from "./cs/oopsTheory.js";
 import { COMPANY_LIST, LEVEL_LIST, getCompanyMeta } from "./companyTags.js";
 
 export function initSkimCs() {
@@ -89,7 +90,8 @@ export function initSkimCs() {
     interactiveView: document.getElementById("interactive-view"),
     readModeView: document.getElementById("read-mode-view"),
     btnModeInteractive: document.getElementById("btn-mode-interactive"),
-    btnModeRead: document.getElementById("btn-mode-read"),
+    btnModeTheory: document.getElementById("btn-mode-theory"),
+    btnModeRevision: document.getElementById("btn-mode-revision"),
     btnAnimToggle: document.getElementById("btn-anim-toggle"),
     animLabel: document.getElementById("anim-label"),
     stageLegend: document.getElementById("stage-legend"),
@@ -374,18 +376,40 @@ export function initSkimCs() {
     }
   }
 
+  function renderActiveTheoryMode(concept) {
+    if (!concept) return;
+    renderTheoryMode(dom.readModeView, concept, OOPS_THEORY[concept.id]);
+    const jumpRev = document.getElementById("btn-jump-revision");
+    if (jumpRev) jumpRev.addEventListener("click", () => setViewMode("revision"));
+    const jumpOops = document.getElementById("btn-jump-oops-theory");
+    if (jumpOops) {
+      jumpOops.addEventListener("click", () => {
+        switchTrack("oops", "oops-class-object");
+        setViewMode("theory");
+      });
+    }
+  }
+
   function setViewMode(mode) {
-    viewMode = mode;
-    const isRead = mode === "read";
-    dom.btnModeInteractive.classList.toggle("active", !isRead);
-    dom.btnModeRead.classList.toggle("active", isRead);
-    dom.interactiveView.classList.toggle("hidden", isRead);
-    dom.readModeView.classList.toggle("hidden", !isRead);
-    if (dom.scenarioStrip) dom.scenarioStrip.classList.toggle("hidden", isRead);
-    dom.btnAnimToggle.classList.toggle("hidden", isRead);
-    dom.btnPlayPause.classList.toggle("hidden", isRead);
-    dom.btnReset.classList.toggle("hidden", isRead);
-    if (isRead && activeConcept) renderActiveReadMode(activeConcept);
+    const normalized = mode === "read" ? "revision" : mode;
+    viewMode = normalized;
+    const isInteractive = normalized === "interactive";
+    const isTheory = normalized === "theory";
+    const isRevision = normalized === "revision";
+
+    dom.btnModeInteractive.classList.toggle("active", isInteractive);
+    if (dom.btnModeTheory) dom.btnModeTheory.classList.toggle("active", isTheory);
+    if (dom.btnModeRevision) dom.btnModeRevision.classList.toggle("active", isRevision);
+
+    dom.interactiveView.classList.toggle("hidden", !isInteractive);
+    dom.readModeView.classList.toggle("hidden", isInteractive);
+    if (dom.scenarioStrip) dom.scenarioStrip.classList.toggle("hidden", !isInteractive);
+    dom.btnAnimToggle.classList.toggle("hidden", !isInteractive);
+    dom.btnPlayPause.classList.toggle("hidden", !isInteractive);
+    dom.btnReset.classList.toggle("hidden", !isInteractive);
+
+    if (isTheory && activeConcept) renderActiveTheoryMode(activeConcept);
+    else if (isRevision && activeConcept) renderActiveReadMode(activeConcept);
     saveNavState();
   }
 
@@ -583,7 +607,8 @@ export function initSkimCs() {
 
     renderSidebar();
     next.mount();
-    if (viewMode === "read") renderActiveReadMode(next);
+    if (viewMode === "theory") renderActiveTheoryMode(next);
+    else if (viewMode === "revision") renderActiveReadMode(next);
     saveNavState();
     log(`Loaded ${next.title}`, "info");
   }
@@ -598,7 +623,8 @@ export function initSkimCs() {
   dom.homeTrackCards.forEach((c) => on(c, "click", () => switchTrack(c.dataset.openTrack)));
   on(dom.wordmark, "click", (e) => { e.preventDefault(); switchTrack("home"); });
   on(dom.btnModeInteractive, "click", () => setViewMode("interactive"));
-  on(dom.btnModeRead, "click", () => setViewMode("read"));
+  on(dom.btnModeTheory, "click", () => setViewMode("theory"));
+  on(dom.btnModeRevision, "click", () => setViewMode("revision"));
   on(dom.btnAnimToggle, "click", toggleAnimations);
   on(dom.btnPlayPause, "click", togglePause);
   on(dom.btnReset, "click", () => { if (activeConcept) activeConcept.reset(); });
@@ -613,7 +639,9 @@ export function initSkimCs() {
     } else if ((e.key === "r" || e.key === "R") && viewMode === "interactive" && activeTrack !== "home") {
       if (activeConcept) activeConcept.reset();
     } else if ((e.key === "m" || e.key === "M") && activeTrack !== "home") {
-      setViewMode(viewMode === "read" ? "interactive" : "read");
+      const order = ["interactive", "theory", "revision"];
+      const nextMode = order[(order.indexOf(viewMode) + 1) % order.length];
+      setViewMode(nextMode);
     }
   });
 
@@ -638,10 +666,13 @@ export function initSkimCs() {
       dom.animLabel.textContent = "Anim: OFF";
       dom.btnAnimToggle.classList.add("primary");
     }
-    if (savedNav.viewMode === "read") viewMode = "read";
+    const savedMode = savedNav.viewMode === "read" ? "revision" : savedNav.viewMode;
+    if (savedMode === "theory" || savedMode === "revision") viewMode = savedMode;
     if (savedNav.track && (savedNav.track === "home" || SYLLABUS[savedNav.track])) {
       switchTrack(savedNav.track, savedNav.conceptId);
-      if (savedNav.track !== "home" && savedNav.viewMode === "read") setViewMode("read");
+      if (savedNav.track !== "home" && (savedMode === "theory" || savedMode === "revision")) {
+        setViewMode(savedMode);
+      }
     } else {
       switchTrack("home");
     }

@@ -1,288 +1,516 @@
 export const OOPS_TOPICS = [
   {
-    id: "oops-pillars",
+    id: "oops-class-object",
     group: "1. Core OOPS (L1)",
-    eyebrow: "OOPS 01 — FOUNDATIONS (L1)",
-    title: "4 Pillars & Real Intuition",
-    subtitle: "Move past textbook definitions: explain Encapsulation, Abstraction, Inheritance, and Polymorphism with real production trade-offs.",
+    eyebrow: "OOPS 01 — A-TO-Z BASICS (L1)",
+    title: "Class, Object, Memory & this",
+    subtitle: "Start from zero: what a Class and Object really are, Stack vs Heap memory, static vs instance members, and the 'this' pointer.",
     tag: "OOPS L1",
     boxes: [
-      { title: "Encapsulation", sub: "Protect invariants (private)", accent: "#2563eb" },
-      { title: "Abstraction", sub: "Hide HOW, expose WHAT", accent: "#059669" },
-      { title: "Inheritance", sub: "IS-A reuse (use sparingly)", accent: "#d97706" },
-      { title: "Polymorphism", sub: "1 interface, many forms", accent: "#161614" },
+      { title: "Class", sub: "Blueprint (0 runtime RAM)", accent: "#2563eb" },
+      { title: "Object", sub: "Real instance in memory", accent: "#059669" },
+      { title: "this / self", sub: "Points to current object", accent: "#d97706" },
+      { title: "static", sub: "Shared by ALL objects", accent: "#161614" },
     ],
-    summary: "<strong>Encapsulation vs Abstraction:</strong> Encapsulation is <em>data hiding</em> (making <code>balance</code> private so nobody sets <code>balance = -500</code>). Abstraction is <em>complexity hiding</em> (calling <code>pay()</code> without knowing Stripe's HTTP/TLS internals).",
-    tableHeaders: ["Pillar", "Real Engineering Purpose"],
+    summary: "<strong>Class</strong> = a blueprint that defines data (fields) and actions (methods). <strong>Object</strong> = a real item created from that blueprint in memory. <strong><code>this</code></strong> points to the current object calling a method, and <strong><code>static</code></strong> members belong to the class itself (shared across all objects).",
+    tableHeaders: ["Term", "Simple Meaning"],
     tableRows: [
-      ["Encapsulation", "Enforces class invariants by guarding mutable state behind validated methods."],
-      ["Abstraction", "Decouples callers from implementation details via clean interfaces."],
-      ["Inheritance", "Shares code/subtyping via IS-A; deep trees cause fragile base-class bugs."],
-      ["Polymorphism", "Eliminates switch/if-else chains by dispatching calls dynamically to subtypes."],
+      ["Class", "A blueprint or template (like a house plan). Takes no object memory until instantiated."],
+      ["Object (Instance)", "A real thing built from a class (like an actual house). Holds its own data in memory."],
+      ["Stack vs Heap", "C++ objects can live on Stack (fast, auto-freed) or Heap (new / make_unique). Java/Python objects live on Heap."],
+      ["this / self", "Hidden pointer/reference passed to every non-static method pointing to the calling object."],
+      ["static Member", "Belongs to the class, not any single object. Only ONE copy exists for the whole program."],
     ],
-    code: `// Encapsulation protects invariants; Polymorphism removes if/else:
+    code: {
+      cpp: `class Car {
+  std::string model_;
+  static int totalCars_; // Shared by ALL Car objects (1 copy total)
+public:
+  Car(std::string model) : model_(std::move(model)) { totalCars_++; }
+  void drive() const { std::cout << this->model_ << " driving\\n"; }
+  static int count() { return totalCars_; }
+};
+int Car::totalCars_ = 0;
+
+Car c1("Tesla");                 // Stack object (auto-destroyed when out of scope)
+auto c2 = std::make_unique<Car>("BMW"); // Heap object (smart pointer frees it)`,
+      java: `class Car {
+  private String model;
+  private static int totalCars = 0; // Shared by ALL Car objects
+  Car(String model) { this.model = model; totalCars++; }
+  void drive() { System.out.println(this.model + " driving"); }
+  static int count() { return totalCars; }
+}
+Car c1 = new Car("Tesla"); // Reference 'c1' on Stack -> Object on Heap`,
+      python: `class Car:
+    total_cars = 0  # Class (static) attribute shared by all instances
+    def __init__(self, model: str):
+        self.model = model  # Instance attribute (unique per object)
+        Car.total_cars += 1
+    def drive(self): print(f"{self.model} driving")
+
+c1 = Car("Tesla")`,
+    },
+    qa: [
+      { q: "Why can't a static method use the 'this' pointer?", a: "Because a static method belongs to the class, not to any specific object. When it runs, no object instance exists for 'this' to point to." }
+    ],
+  },
+  {
+    id: "oops-pillars",
+    group: "1. Core OOPS (L1)",
+    eyebrow: "OOPS 02 — 4 PILLARS (L1)",
+    title: "4 Pillars of OOP (Simple & Clear)",
+    subtitle: "Clear definitions of Encapsulation, Abstraction, Inheritance, and Polymorphism—explained in simple words with real examples.",
+    tag: "OOPS L1",
+    boxes: [
+      { title: "Encapsulation", sub: "Protect data (private)", accent: "#2563eb" },
+      { title: "Abstraction", sub: "Show WHAT, hide HOW", accent: "#059669" },
+      { title: "Inheritance", sub: "IS-A reuse (child/parent)", accent: "#d97706" },
+      { title: "Polymorphism", sub: "1 name, many behaviors", accent: "#161614" },
+    ],
+    summary: "<strong>Encapsulation</strong> = hiding data inside a class so it can only be changed safely. <strong>Abstraction</strong> = hiding complex steps behind a simple button/method. <strong>Inheritance</strong> = a child class reusing a parent class. <strong>Polymorphism</strong> = the same method name working differently for different objects.",
+    tableHeaders: ["Pillar", "Simple Definition & Purpose"],
+    tableRows: [
+      ["Encapsulation", "Keep data private and allow changes only through safe, checked methods (e.g., withdraw())."],
+      ["Abstraction", "Expose only what the user needs (pay()) and hide the messy internal steps."],
+      ["Inheritance", "Child class gets fields/methods from a Parent class (IS-A). Keep trees shallow."],
+      ["Polymorphism", "Call one method (send()) and let each object run its own version—no big if/else chains."],
+    ],
+    code: {
+      cpp: `// Polymorphism removes if/else chains via a clean interface:
+struct Notifier {
+  virtual void send(const std::string& msg) = 0;
+  virtual ~Notifier() = default;
+};
+void alertAll(const std::vector<Notifier*>& channels, const std::string& msg) {
+  for (Notifier* n : channels) n->send(msg); // runs each class's own send()!
+}`,
+      java: `// Encapsulation protects data; Polymorphism removes if/else:
 interface Notifier { void send(String msg); }
 void alertAll(List<Notifier> channels, String msg) {
-  for (Notifier n : channels) n.send(msg); // dynamic dispatch!
+  for (Notifier n : channels) n.send(msg); // runs each class's own send()!
 }`,
+      python: `from typing import Protocol
+class Notifier(Protocol):
+    def send(self, msg: str) -> None: ...
+
+def alert_all(channels: list[Notifier], msg: str) -> None:
+    for n in channels: n.send(msg)  # runs each class's own send()!`,
+    },
     qa: [
-      { q: "Encapsulation vs Abstraction in one crisp sentence?", a: "Abstraction is the design-level view (hiding HOW something works behind an interface); Encapsulation is the implementation-level guard (hiding internal state behind private fields)." }
+      { q: "Encapsulation vs Abstraction in one simple sentence?", a: "Abstraction hides HOW something works (the complex logic); Encapsulation hides the DATA itself so nobody can put the object in an invalid state." }
     ],
   },
   {
     id: "oops-constructors",
     group: "1. Core OOPS (L1)",
-    eyebrow: "OOPS 02 — OBJECT LIFECYCLE (L1)",
-    title: "Constructors, Access & Final",
-    subtitle: "Master object initialization order, constructor chaining, access modifiers, and why immutability prevents subtle bugs.",
+    eyebrow: "OOPS 03 — OBJECT LIFECYCLE (L1)",
+    title: "Constructors, Destructors & Access",
+    subtitle: "How objects are created and destroyed, initialization order, public/private/protected rules, and const/final.",
     tag: "OOPS L1",
     boxes: [
-      { title: "Static Init", sub: "Class load (once)", accent: "#7c3aed" },
-      { title: "Parent Ctor", sub: "super(...) runs first", accent: "#2563eb" },
-      { title: "Child Ctor", sub: "this(...) & final fields", accent: "#059669" },
+      { title: "Static Init", sub: "Runs once on load", accent: "#7c3aed" },
+      { title: "Parent Ctor", sub: "Parent builds first", accent: "#2563eb" },
+      { title: "Child Ctor", sub: "Child builds second", accent: "#059669" },
     ],
-    summary: "<strong>Initialization Order Trap:</strong> Static blocks run once on class load → Parent fields &amp; constructor → Child fields &amp; constructor. <strong>Never call an overridable method inside a constructor</strong> — the child's fields are still uninitialized (null/0)!",
-    tableHeaders: ["Modifier", "Visibility Scope"],
+    summary: "A <strong>Constructor</strong> sets up a new object in a valid state; a <strong>Destructor</strong> cleans up resources (memory, files, locks) when the object dies. Creation runs <strong>Parent → Child</strong>; Destruction runs <strong>Child → Parent</strong>. Never call a virtual/overridable method inside a constructor!",
+    tableHeaders: ["Modifier / Keyword", "Simple Rule"],
     tableRows: [
-      ["private", "Same class only — default choice for all fields."],
-      ["protected", "Same package + subclasses (even in other packages)."],
-      ["package-private (default)", "Same package only — great for modular internal helpers."],
-      ["final / const / readonly", "Field assigned once; class cannot be subclassed; method cannot be overridden."],
+      ["private", "Only the same class can access it. Use this by default for all fields."],
+      ["protected", "Same class + child classes can access it."],
+      ["public", "Anyone can access it. Keep public methods small and clean."],
+      ["const / final", "Value cannot be changed after setup; final class cannot be inherited."],
     ],
-    code: `// Trap: calling overrideable method from Base constructor!
+    code: {
+      cpp: `// Trap: calling virtual method inside Base constructor!
+class Base {
+public:
+  Base() { init(); } // Calls Base::init(), NOT Sub::init() (Sub isn't built yet!)
+  virtual void init() {}
+  virtual ~Base() = default;
+};
+class Sub : public Base {
+  std::string name_{"SkimCS"};
+public:
+  void init() override { std::cout << name_; } // NEVER called from Base()!
+};`,
+      java: `// Trap: calling overridable method from Base constructor!
 class Base { Base() { init(); } void init() {} }
 class Sub extends Base {
   String name = "SkimCS"; // runs AFTER Base()!
   @Override void init() { System.out.println(name); } // prints NULL!
 }`,
+      python: `class Base:
+    def __init__(self): self.init()  # Calls Sub.init() before Sub.__init__!
+    def init(self): pass
+
+class Sub(Base):
+    def __init__(self):
+        super().__init__()       # Crashes: self.name doesn't exist yet!
+        self.name = "SkimCS"
+    def init(self): print(self.name)`,
+    },
     qa: [
-      { q: "Why should a constructor never leak 'this' or call overridable methods?", a: "The subclass hasn't finished initializing its fields yet, causing NullPointerExceptions or partially constructed objects to become visible to other threads." }
+      { q: "Why should a constructor never call a virtual or overridable method?", a: "Because the child class has not initialized its fields yet. In Java/Python you read null/uninitialized fields; in C++ it calls the base version instead of the child version." }
     ],
   },
   {
     id: "oops-polymorphism",
     group: "1. Core OOPS (L1)",
-    eyebrow: "OOPS 03 — BINDING & DISPATCH (L1)",
+    eyebrow: "OOPS 04 — BINDING & DISPATCH (L1)",
     title: "Overloading vs Overriding",
-    subtitle: "Understand Compile-Time (Static) vs Runtime (Dynamic) binding and why static/private methods are hidden, not overridden.",
+    subtitle: "Simple guide to Compile-Time (Static) vs Runtime (Dynamic) polymorphism, plus why static methods are hidden, not overridden.",
     tag: "POLYMORPHISM",
     boxes: [
-      { title: "Overloading", sub: "Compile-time (ref type)", accent: "#2563eb" },
-      { title: "Overriding", sub: "Runtime (actual object)", accent: "#059669" },
+      { title: "Overloading", sub: "Same name, diff params", accent: "#2563eb" },
+      { title: "Overriding", sub: "Child replaces parent", accent: "#059669" },
       { title: "Method Hiding", sub: "static -> Compile-time!", accent: "#dc2626" },
     ],
-    summary: "<strong>Overloading</strong> resolves at <strong>compile time</strong> using the <em>declared reference type</em>. <strong>Overriding</strong> resolves at <strong>runtime</strong> using the <em>actual object in heap</em>. Fields and <code>static</code> methods are NEVER polymorphic — they always bind to the reference type!",
+    summary: "<strong>Overloading</strong> = same method name with <em>different parameters</em> (picked at <strong>compile time</strong>). <strong>Overriding</strong> = child class rewrites a parent method with the <em>exact same parameters</em> (picked at <strong>runtime</strong>). Fields and <code>static</code> methods are never polymorphic!",
     tableHeaders: ["Feature", "Overloading", "Overriding"],
     tableRows: [
-      ["Binding Time", "Compile-time (Static)", "Runtime (Dynamic via vtable)"],
-      ["Signature", "Same name, DIFFERENT parameters", "Exact same name & parameters"],
-      ["Return Type", "Can differ (not alone sufficient)", "Same or narrower (Covariant return)"],
+      ["When Decided", "Compile time (Static)", "Runtime (Dynamic via vtable)"],
+      ["Parameters", "Must be DIFFERENT", "Must be EXACTLY the same"],
+      ["Return Type", "Can differ (but params must differ)", "Same or narrower child type"],
       ["static / private / final", "Can be overloaded", "Cannot be overridden (static is hidden)"],
     ],
-    code: `Animal a = new Dog();
+    code: {
+      cpp: `Animal* a = new Dog();
+a->speak();     // Runtime -> Dog::speak() (if virtual!)
+a->staticFn();  // Compile-time -> Animal::staticFn() (Method Hiding!)
+// a->field     -> Animal::field (Fields are NEVER polymorphic!)`,
+      java: `Animal a = new Dog();
 a.speak();     // Runtime -> Dog.speak() (Polymorphic!)
 a.staticFn();  // Compile-time -> Animal.staticFn() (Method Hiding!)
 // a.field     -> Animal.field (Fields are NEVER polymorphic!)`,
+      python: `a: Animal = Dog()
+a.speak()  # Runtime -> Dog.speak() (all Python methods are dynamic)
+# Overloading is done via default args or @functools.singledispatch`,
+    },
     qa: [
-      { q: "Can an overriding method throw a broader checked exception or narrow visibility?", a: "No! Violates Liskov Substitution (LSP): overriding methods can only WIDEN visibility (protected -> public) and NARROW checked exceptions." }
+      { q: "Can a child's overriding method reduce visibility (e.g. public -> private)?", a: "No! That breaks Liskov Substitution. A child can only keep or widen visibility (protected -> public)." }
     ],
   },
   {
     id: "oops-abstract-interface",
     group: "1. Core OOPS (L1)",
-    eyebrow: "OOPS 04 — CONTRACTS & REUSE (L1)",
+    eyebrow: "OOPS 05 — CONTRACTS & REUSE (L1)",
     title: "Abstract Class vs Interface",
-    subtitle: "Know when to use an Abstract Class vs Interface, how languages solve the Diamond Problem, and Composition over Inheritance.",
+    subtitle: "When to pick an Abstract Class vs Interface, how languages fix the Diamond Problem, and Composition over Inheritance.",
     tag: "CONTRACTS",
     boxes: [
-      { title: "Interface", sub: "CAN-DO capability (multi)", accent: "#059669" },
+      { title: "Interface", sub: "CAN-DO rule (multi)", accent: "#059669" },
       { title: "Abstract Class", sub: "IS-A shared state + code", accent: "#2563eb" },
-      { title: "Composition", sub: "HAS-A runtime swap", accent: "#161614" },
+      { title: "Composition", sub: "HAS-A swap at runtime", accent: "#161614" },
     ],
-    summary: "<strong>Diamond Problem:</strong> Multiple class inheritance causes ambiguity when two parents hold conflicting state/methods. Java/C# ban multiple class inheritance and allow multiple <strong>Interfaces</strong> (if two interfaces share a <code>default</code> method, the class MUST explicitly override it). C++ solves it with <code>virtual</code> inheritance.",
+    summary: "An <strong>Interface</strong> is a pure contract (what a class CAN-DO). An <strong>Abstract Class</strong> is a half-built base class that shares fields and helper code (IS-A). For the <strong>Diamond Problem</strong>, C++ uses <code>virtual</code> inheritance while Java allows multiple interfaces instead of multiple classes.",
     tableHeaders: ["Dimension", "Interface", "Abstract Class"],
     tableRows: [
-      ["Instance State", "No mutable fields (constants only)", "Can hold instance fields & constructors"],
-      ["Multiple Inheritance", "Yes (implements A, B, C)", "No (extends 1 class only in Java/C#)"],
-      ["Best Used For", "Cross-cutting roles (Comparable, Payable)", "Shared template boilerplate + common state"],
+      ["Instance Fields", "No mutable fields (pure contract)", "Yes, can hold fields & constructors"],
+      ["Multiple Inheritance", "Yes (implement many)", "Single in Java/C#; virtual base in C++"],
+      ["Best Used For", "Capabilities (Flyable, Payable)", "Shared base state + common steps"],
     ],
-    code: `// Java Diamond Resolution for default interface methods:
+    code: {
+      cpp: `// C++ Diamond Resolution via virtual inheritance:
+struct Base { int id = 1; };
+struct A : virtual public Base {};
+struct B : virtual public Base {};
+struct C : A, B {}; // Only 1 Base copy -> C().id has no ambiguity!`,
+      java: `// Java Diamond Resolution for default interface methods:
 interface A { default void hi() {} }
 interface B { default void hi() {} }
 class C implements A, B {
-  @Override public void hi() { A.super.hi(); } // mandatory disambiguation!
+  @Override public void hi() { A.super.hi(); } // Must pick explicitly!
 }`,
+      python: `# Python resolves Diamond via MRO (C3 Linearization):
+class Base: pass
+class A(Base): pass
+class B(Base): pass
+class C(A, B): pass  # C.__mro__ = (C, A, B, Base, object)`,
+    },
     qa: [
-      { q: "Why does 'Effective Java' say Prefer Composition over Inheritance?", a: "Inheritance exposes parent internals (e.g. InstrumentedHashSet double-counting when addAll() internally calls add()). Composition wraps via interface so parent refactors never break you." }
+      { q: "Why do senior engineers prefer Composition over Inheritance?", a: "Inheritance locks you to a parent class at compile time and breaks if the parent changes internally. Composition holds an interface field so you can swap behaviors at runtime and test easily." }
+    ],
+  },
+  {
+    id: "oops-relationships",
+    group: "1. Core OOPS (L1)",
+    eyebrow: "OOPS 06 — CLASS RELATIONSHIPS (L1)",
+    title: "Association, Aggregation & Composition",
+    subtitle: "Know the exact difference between USES-A, HAS-A (weak), PART-OF (strong), and IS-A—essential for every LLD interview.",
+    tag: "OOPS L1",
+    boxes: [
+      { title: "Association", sub: "USES-A (independent)", accent: "#2563eb" },
+      { title: "Aggregation", sub: "HAS-A (survives death)", accent: "#d97706" },
+      { title: "Composition", sub: "PART-OF (dies together)", accent: "#059669" },
+      { title: "Inheritance", sub: "IS-A (parent / child)", accent: "#161614" },
+    ],
+    summary: "<strong>Association</strong> = two classes simply know/use each other (Doctor &amp; Patient). <strong>Aggregation</strong> = weak HAS-A where the child survives if the parent is deleted (Department &amp; Teacher). <strong>Composition</strong> = strong PART-OF where the child dies with the parent (House &amp; Room).",
+    tableHeaders: ["Relationship", "Simple Test (What happens if Parent dies?)"],
+    tableRows: [
+      ["Association (USES-A)", "Both objects live completely independently (e.g., Driver uses Car)."],
+      ["Aggregation (Weak HAS-A)", "Child STILL EXISTS if parent is deleted (e.g., Team deleted -> Players still exist)."],
+      ["Composition (Strong PART-OF)", "Child is DESTROYED when parent is deleted (e.g., House destroyed -> Rooms gone)."],
+      ["Inheritance (IS-A)", "Child IS a type of Parent (e.g., Dog is an Animal)."],
+    ],
+    code: {
+      cpp: `// Aggregation (weak): Teacher passed in by pointer/ref -> outlives Department!
+class Department { Teacher* lead_; /* does NOT delete lead_ */ };
+
+// Composition (strong): House OWNS Room by value/unique_ptr -> dies with House!
+class House {
+  std::vector<Room> rooms_; // Destroyed automatically when House is destroyed!
+};`,
+      java: `// Aggregation (weak): Teacher created outside and passed in
+class Department { private Teacher lead; Department(Teacher t) { this.lead = t; } }
+
+// Composition (strong): House creates & owns its Rooms
+class House { private final List<Room> rooms = List.of(new Room("Kitchen")); }`,
+      python: `# Aggregation (weak): passed in from outside -> outlives Department
+class Department:
+    def __init__(self, lead): self.lead = lead
+
+# Composition (strong): created & owned inside House
+class House:
+    def __init__(self): self._rooms = [Room("Kitchen")]`,
+    },
+    qa: [
+      { q: "Quick way to tell Aggregation vs Composition in an interview?", a: "Ask one question: 'If I delete the parent object, does the child still make sense on its own?' Yes = Aggregation (Team -> Player). No = Composition (Order -> OrderItem)." }
     ],
   },
   {
     id: "oops-vtable",
     group: "2. Intermediate OOPS (L2)",
-    eyebrow: "OOPS 05 — RUNTIME INTERNALS (L2)",
+    eyebrow: "OOPS 07 — RUNTIME INTERNALS (L2)",
     title: "Memory Layout & vtable Dispatch",
-    subtitle: "Look under the hood: how JVM/C++ objects lay out headers, vptr pointers, and vtables to execute virtual calls in O(1).",
+    subtitle: "Look under the hood: how C++ and JVM use vptr and vtable to run virtual functions in O(1) time.",
     tag: "VTABLE",
     boxes: [
-      { title: "Heap Object", sub: "[Header / vptr | fields]", accent: "#2563eb" },
+      { title: "Object", sub: "[vptr / Header | fields]", accent: "#2563eb" },
       { title: "Class vtable", sub: "[slot0 -> Dog::speak]", accent: "#161614" },
-      { title: "CPU Call", sub: "1 pointer deref (~1ns)", accent: "#059669" },
+      { title: "CPU Call", sub: "1 pointer jump (~1ns)", accent: "#059669" },
     ],
-    summary: "Every polymorphic object stores a hidden <strong><code>vptr</code></strong> (or JVM Klass pointer) pointing to its class's shared <strong><code>vtable</code></strong> (array of method function pointers). Calling <code>a.speak()</code> compiles to <code>a->vptr[SLOT_SPEAK](a)</code> — O(1) lookup, plus JIT devirtualizes monomorphic call sites to 0 overhead!",
-    tableHeaders: ["Mechanism", "What Happens Under the Hood"],
+    summary: "Every polymorphic object stores a hidden pointer (<strong><code>vptr</code></strong>) that points to its class's shared lookup table (<strong><code>vtable</code></strong>). Calling <code>a->speak()</code> just jumps to <code>a->vptr[0]</code> in O(1) time!",
+    tableHeaders: ["Term", "Simple Explanation"],
     tableRows: [
-      ["vptr (per object)", "Adds 8 bytes (or 4B compressed OOPs in JVM) to every object instance."],
-      ["vtable (per class)", "One static table per class shared by all instances; stores overridden function pointers."],
-      ["Virtual Destructor (C++)", "MANDATORY on polymorphic base classes — without it, 'delete basePtr' leaks subclass fields!"],
-      ["JIT Devirtualization", "HotSpot JVM sees only 1 subtype loaded -> inlines virtual call directly (monomorphic inline cache)."],
+      ["vptr (per object)", "Hidden 8-byte pointer inside each object pointing to its class's vtable."],
+      ["vtable (per class)", "One shared table per class listing the addresses of its virtual functions."],
+      ["Virtual Destructor (C++)", "ALWAYS needed on a base class with virtual methods—otherwise 'delete basePtr' leaks child memory!"],
+      ["Devirtualization", "C++ 'final' or JVM JIT inlines virtual calls when only 1 child type is used."],
     ],
-    code: `// C++ Interview Classic: ALWAYS mark base destructor virtual!
+    code: {
+      cpp: `// C++ Interview Classic: ALWAYS mark base destructor virtual!
 class Base { public: virtual ~Base() = default; };
-class Derived : public Base { int* buf = new int[100]; ~Derived() { delete[] buf; } };
+class Derived : public Base {
+  int* buf = new int[100];
+  ~Derived() override { delete[] buf; }
+};
 Base* p = new Derived();
 delete p; // Without virtual ~Base(), ~Derived() NEVER runs -> Memory Leak!`,
+      java: `// JVM HotSpot: Object Header (12B) = 8B Mark Word + 4B Compressed Klass Ptr -> vtable
+abstract class Base { abstract void run(); }
+final class Derived extends Base {
+  @Override void run() {} // JIT devirtualizes monomorphic calls to ~0ns overhead!
+}`,
+      python: `# Python uses PyTypeObject + MRO instead of a C++ vtable:
+class Point:
+    __slots__ = ("x", "y")  # Fixed memory layout (no per-instance __dict__)!
+    def __init__(self, x, y): self.x, self.y = x, y`,
+    },
     qa: [
-      { q: "Why can't a constructor be virtual?", a: "The vptr is initialized INSIDE the constructor! Before the constructor runs, the object doesn't even have a vtable pointer yet." }
+      { q: "Why can't a constructor be virtual?", a: "Because the constructor itself sets up the vptr! Before the constructor runs, the object has no vtable pointer yet." }
     ],
   },
   {
     id: "oops-copy-equality",
     group: "2. Intermediate OOPS (L2)",
-    eyebrow: "OOPS 06 — VALUE SEMANTICS (L2)",
+    eyebrow: "OOPS 08 — VALUE SEMANTICS (L2)",
     title: "Shallow/Deep Copy & equals/hashCode",
-    subtitle: "Avoid aliasing bugs, enforce the equals()/hashCode() HashMap contract, and understand C++ Move Semantics.",
+    subtitle: "Avoid shared-pointer bugs, follow the hash/equality rule, and learn C++ Move Semantics.",
     tag: "VALUE OBJ",
     boxes: [
-      { title: "Shallow Copy", sub: "Copies refs (aliasing bug)", accent: "#dc2626" },
-      { title: "Deep / Defensive Copy", sub: "Clones mutable internals", accent: "#059669" },
-      { title: "equals & hashCode", sub: "Equal objs -> Same hash!", accent: "#161614" },
+      { title: "Shallow Copy", sub: "Shares pointers (bug!)", accent: "#dc2626" },
+      { title: "Deep / Move", sub: "Copies data or moves O(1)", accent: "#059669" },
+      { title: "Hash Contract", sub: "Equal -> Same hash!", accent: "#161614" },
     ],
-    summary: "<strong>The HashMap Contract:</strong> If <code>a.equals(b)</code> is true, <code>a.hashCode() == b.hashCode()</code> <strong>MUST</strong> be true (the reverse is not required — hash collisions are legal). If you override <code>equals()</code> without <code>hashCode()</code>, looking up an equal key in a <code>HashMap</code> returns <code>null</code>!",
-    tableHeaders: ["Concept", "Production Rule"],
+    summary: "<strong>Shallow Copy</strong> copies only pointers (both objects share the same memory). <strong>Deep Copy</strong> copies the actual data. <strong>Hash Rule:</strong> if <code>a == b</code>, they MUST have the same hash code!",
+    tableHeaders: ["Concept", "Simple Rule"],
     tableRows: [
-      ["Defensive Copy", "In immutable classes, clone mutable Date/List inputs in constructor AND getters."],
-      ["Mutable HashMap Key Bug", "Never mutate a field used in hashCode() after inserting the object into a HashMap — it becomes lost forever!"],
-      ["C++ Rule of 5 / Move", "std::move transfers heap pointer ownership in O(1) instead of O(N) deep-copying."],
-      ["Value Object (Java Record)", "Immutable, identity-less objects compared by value (Money, Coordinate, DateRange)."],
+      ["Defensive Copy", "Copy mutable inputs inside constructors and getters so outsiders can't edit your data."],
+      ["Mutable Hash Key Bug", "Never change a key's fields after putting it into a HashMap/unordered_map."],
+      ["C++ Move (std::move)", "Steals a temporary object's heap pointer in O(1) instead of slow O(N) copying."],
+      ["Value Object", "Immutable object compared by its fields (e.g., Money, Point, DateRange)."],
     ],
-    code: `// Java Record auto-generates final fields, equals(), hashCode(), toString():
+    code: {
+      cpp: `// C++ O(1) Move Constructor (noexcept so std::vector uses move on resize!):
+struct Buffer {
+  int* data;
+  Buffer(Buffer&& o) noexcept : data(o.data) { o.data = nullptr; }
+  ~Buffer() { delete[] data; }
+};`,
+      java: `// Java Record auto-generates final fields, equals(), hashCode(), toString():
 public record Money(long cents, String currency) {
   public Money { if (cents < 0) throw new IllegalArgumentException(); }
 }`,
+      python: `from dataclasses import dataclass
+@dataclass(frozen=True)  # Immutable + auto __eq__ & __hash__!
+class Money:
+    cents: int
+    currency: str`,
+    },
     qa: [
-      { q: "What happens if you put a mutable object in a HashSet and then mutate its field?", a: "Its hashCode changes, so contains() hashes to a different bucket and returns false—even though the object is still sitting in the old bucket!" }
+      { q: "What happens if you put a mutable object in a HashSet and then mutate its field?", a: "Its hash changes, so lookup checks a different bucket and returns false—even though the object is still sitting in the old bucket!" }
     ],
   },
   {
     id: "oops-generics-variance",
     group: "2. Intermediate OOPS (L2)",
-    eyebrow: "OOPS 07 — TYPE SYSTEMS (L2)",
+    eyebrow: "OOPS 09 — TYPE SYSTEMS (L2)",
     title: "Generics, Erasure & Variance (PECS)",
-    subtitle: "Why List<Dog> is NOT a subtype of List<Animal>, how PECS wildcards work, and Type Erasure vs C#/C++ generics.",
+    subtitle: "Why List<Dog> is NOT a List<Animal>, what PECS means, and how C++ Templates differ from Java Generics.",
     tag: "TYPE SYSTEM",
     boxes: [
-      { title: "Invariant", sub: "List<Dog> != List<Animal>", accent: "#dc2626" },
-      { title: "Covariant (? extends)", sub: "READ-only Producer", accent: "#059669" },
-      { title: "Contravariant (? super)", sub: "WRITE-only Consumer", accent: "#2563eb" },
+      { title: "Invariant", sub: "vector<Dog*> != vector<Animal*>", accent: "#dc2626" },
+      { title: "Covariant (Read)", sub: "Producer (? extends)", accent: "#059669" },
+      { title: "Contravariant (Write)", sub: "Consumer (? super)", accent: "#2563eb" },
     ],
-    summary: "<strong>Why is <code>List&lt;Dog&gt;</code> NOT a <code>List&lt;Animal&gt;</code>?</strong> Because if it were, you could do <code>animals.add(new Cat())</code> into a list of Dogs and corrupt type safety! Remember Joshua Bloch's <strong>PECS</strong>: <strong>P</strong>roducer <code>extends</code> (read), <strong>C</strong>onsumer <code>super</code> (write).",
-    tableHeaders: ["Concept", "Exact Behavior"],
+    summary: "<strong>Why isn't <code>List&lt;Dog&gt;</code> a <code>List&lt;Animal&gt;</code>?</strong> Because you could add a <code>Cat</code> into a list of Dogs and break type safety! Remember <strong>PECS</strong>: <strong>P</strong>roducer <code>extends</code> (read-only), <strong>C</strong>onsumer <code>super</code> (write-only).",
+    tableHeaders: ["Concept", "Simple Behavior"],
     tableRows: [
-      ["Arrays (Java) vs Lists", "Java Arrays are Covariant (throws ArrayStoreException at runtime); Generics are Invariant (caught at compile time!)."],
-      ["? extends T (Producer)", "Safe to READ as T; CANNOT add elements (except null)."],
+      ["C++ Templates", "Compiler generates fast separate code per type (works with int/double, no boxing)."],
+      ["Java Type Erasure", "Generic types are erased to Object at runtime -> can't do 'new T()' or 'List<int>'."],
+      ["? extends T (Producer)", "Safe to READ items as T; cannot add new items."],
       ["? super T (Consumer)", "Safe to WRITE T into it; reads only return Object."],
-      ["Type Erasure (Java)", "Generic types erase to Object/bound at runtime -> can't do 'new T()' or 'instanceof List<String>'."],
     ],
-    code: `// PECS in action (Collections.copy):
+    code: {
+      cpp: `// C++20 Concept-constrained template (zero-overhead):
+template <std::derived_from<Animal> T>
+void feedAll(const std::vector<T>& src) {
+  for (const T& a : src) a.speak(); // read-only Producer
+}`,
+      java: `// PECS in action (Collections.copy):
 static <T> void copy(List<? super T> dest, List<? extends T> src) {
   for (T item : src) dest.add(item); // read from Producer, write to Consumer!
 }`,
+      python: `from typing import Sequence
+def feed_all(src: Sequence[Animal]) -> None:  # Sequence is Covariant (read-only)
+    for a in src: a.speak()`,
+    },
     qa: [
-      { q: "Java Type Erasure vs C++ Templates vs C# Reified Generics?", a: "Java erases type args at runtime (1 bytecode class, backwards compatible). C++ monomorphizes per type at compile time (zero overhead, larger binary). C# preserves generic types at runtime (reified)." }
+      { q: "Java Type Erasure vs C++ Templates vs C# Reified Generics?", a: "Java erases type args at runtime. C++ generates separate optimized code per type at compile time. C# keeps generic types available at runtime." }
     ],
   },
   {
     id: "oops-cohesion-lod",
     group: "2. Intermediate OOPS (L2)",
-    eyebrow: "OOPS 08 — MODULAR DESIGN (L2)",
+    eyebrow: "OOPS 10 — MODULAR DESIGN (L2)",
     title: "Cohesion, Coupling & Law of Demeter",
-    subtitle: "Write clean Senior-level OOP using High Cohesion, Low Coupling, Tell Don't Ask, and Dependency Injection.",
+    subtitle: "Write clean Senior-level OOP: High Cohesion, Low Coupling, Tell Don't Ask, and Constructor Dependency Injection.",
     tag: "CLEAN OOP",
     boxes: [
-      { title: "High Cohesion", sub: "Related data + logic live together", accent: "#059669" },
+      { title: "High Cohesion", sub: "1 class = 1 focused job", accent: "#059669" },
       { title: "Low Coupling", sub: "Depend on small interfaces", accent: "#2563eb" },
-      { title: "Tell, Don't Ask", sub: "order.applyDiscount() not getters!", accent: "#161614" },
+      { title: "Tell, Don't Ask", sub: "order.ship() not getters!", accent: "#161614" },
     ],
-    summary: "<strong>Law of Demeter (Principle of Least Knowledge):</strong> Avoid 'train wrecks' like <code>user.getWallet().getBank().getBalance()</code> — only talk to your immediate friends. Combine with <strong>Tell, Don't Ask</strong>: push behavior into the object that owns the data instead of pulling getters out into a bloated Service class (Anemic Domain Model).",
-    tableHeaders: ["Code Smell", "Senior Refactor"],
+    summary: "<strong>Law of Demeter:</strong> Avoid long chains like <code>user.wallet().bank().balance()</code> — only talk to your direct neighbor. <strong>Tell, Don't Ask:</strong> tell the object to act (<code>order.ship()</code>) instead of pulling its data out with getters.",
+    tableHeaders: ["Bad Code Smell", "Clean Fix"],
     tableRows: [
-      ["Train Wreck (a.getB().getC().doX())", "Delegate: a.doX() (Law of Demeter)."],
-      ["Anemic Domain Model", "Move validation & state transitions from OrderService into Order itself."],
-      ["Feature Envy", "If Method A uses 5 getters of Object B, move the method onto Object B!"],
-      ["Service Locator Anti-Pattern", "Prefer explicit Constructor Dependency Injection so dependencies are visible and mockable."],
+      ["Train Wreck (a.b().c().doX())", "Add a simple helper method: a.doX()."],
+      ["Anemic Domain Model", "Move business rules from giant OrderService into Order itself."],
+      ["Feature Envy", "If a method uses 5 getters of Object B, move it into Object B."],
+      ["Hardcoded new Dependency()", "Pass dependencies into the constructor so they are easy to mock in tests."],
     ],
-    code: `// BAD (Ask):  if (order.getStatus() == PAID) order.setStatus(SHIPPED);
-// GOOD (Tell): order.ship(); // Order enforces its own state invariants!`,
+    code: {
+      cpp: `// BAD (Ask):  if (order.status() == Status::Paid) order.setStatus(Status::Shipped);
+// GOOD (Tell): order.ship(); // Order checks and updates its own state!`,
+      java: `// BAD (Ask):  if (order.getStatus() == PAID) order.setStatus(SHIPPED);
+// GOOD (Tell): order.ship(); // Order checks and updates its own state!`,
+      python: `# BAD (Ask):  if order.status == "PAID": order.status = "SHIPPED"
+# GOOD (Tell): order.ship()  # Order checks and updates its own state!`,
+    },
     qa: [
-      { q: "What is an Anemic Domain Model?", a: "Classes that are just dumb bags of getters/setters while all business rules live in giant procedural *Service classes—losing the core benefits of encapsulation." }
+      { q: "What is an Anemic Domain Model?", a: "Classes that only hold getters and setters while all logic lives in giant *Service classes—losing the real benefit of OOP." }
     ],
   },
   {
     id: "oops-double-dispatch",
     group: "3. Advanced OOPS (L3)",
-    eyebrow: "OOPS 09 — ADVANCED DISPATCH (L3)",
+    eyebrow: "OOPS 11 — ADVANCED DISPATCH (L3)",
     title: "Double Dispatch, Visitor & Proxies",
-    subtitle: "Solve runtime dispatch on TWO polymorphic types simultaneously, and understand how Spring/Hibernate Dynamic Proxies work.",
+    subtitle: "How to dispatch on TWO runtime types at once, plus how Spring/Hibernate Dynamic Proxies wrap your classes.",
     tag: "OOPS L3",
     boxes: [
-      { title: "Single Dispatch", sub: "Only receiver 'this' is dynamic", accent: "#d97706" },
-      { title: "Double Dispatch", sub: "a.accept(b) -> b.visit(this)", accent: "#2563eb" },
-      { title: "Dynamic Proxy / AOP", sub: "Runtime bytecode wrap (@Tx)", accent: "#161614" },
+      { title: "Single Dispatch", sub: "Checks only 1 object", accent: "#d97706" },
+      { title: "Double Dispatch", sub: "Checks BOTH objects", accent: "#2563eb" },
+      { title: "Dynamic Proxy", sub: "Wraps calls (@Tx)", accent: "#161614" },
     ],
-    summary: "Java/C++/C# only support <strong>Single Dispatch</strong>: <code>a.collide(b)</code> resolves <code>a</code> at runtime, but resolves <code>b</code>'s overload at <em>compile time</em>! The <strong>Visitor Pattern</strong> achieves <strong>Double Dispatch</strong> by bouncing the call back: <code>a.accept(visitor)</code> calls <code>visitor.visit(this)</code> where <code>this</code> has its exact concrete type.",
-    tableHeaders: ["Advanced Technique", "Where It's Used in Production"],
+    summary: "C++ and Java only check the runtime type of <strong>one</strong> object (Single Dispatch). The <strong>Visitor Pattern</strong> bounces the call back (<code>a.accept(v) → v.visit(*this)</code>) so both types are resolved at runtime (<strong>Double Dispatch</strong>).",
+    tableHeaders: ["Technique", "Where It Is Used"],
     tableRows: [
-      ["Double Dispatch (Visitor)", "Compilers (AST type-checking/codegen), 2D physics collision engines, expression evaluators."],
-      ["Dynamic Proxy (JDK / CGLIB)", "Spring @Transactional, @Cacheable, Mockito mocks, Hibernate lazy-loading entities."],
-      ["Self-Invocation Proxy Trap", "Calling this.txMethod() inside the same Spring bean bypasses the Proxy — @Transactional silently DOES NOT RUN!"],
+      ["Double Dispatch (Visitor)", "Compilers (AST trees), 2D game collisions, math expression evaluators."],
+      ["C++17 std::variant + std::visit", "Fast, zero-heap Double Dispatch when all types are known upfront."],
+      ["Dynamic Proxy (JDK / CGLIB)", "Spring @Transactional, @Cacheable, Mockito mocks, Hibernate lazy loading."],
+      ["Self-Invocation Proxy Trap", "Calling this.txMethod() inside the same Spring class skips the Proxy—@Transactional won't run!"],
     ],
-    code: `// Double Dispatch via Visitor:
+    code: {
+      cpp: `// Double Dispatch via Visitor:
+struct AstNode { virtual void accept(Visitor& v) const = 0; virtual ~AstNode() = default; };
+struct AddNode : AstNode {
+  void accept(Visitor& v) const override { v.visitAdd(*this); } // '*this' is exact AddNode!
+};`,
+      java: `// Double Dispatch via Visitor:
 interface AstNode { void accept(Visitor v); }
 class AddNode implements AstNode {
   public void accept(Visitor v) { v.visitAdd(this); } // 'this' is exact AddNode!
 }`,
+      python: `# Python 3.10+ match checks BOTH runtime types cleanly:
+match (shape_a, shape_b):
+    case (Circle(), Square()): handle_circle_square(shape_a, shape_b)`,
+    },
     qa: [
-      { q: "Why does calling an @Transactional method from another method in the SAME Spring class fail?", a: "Spring wraps the bean in a Proxy. Internal 'this.method()' calls bypass the proxy interceptor completely, so no transaction starts!" }
+      { q: "Why does calling an @Transactional method from another method in the SAME Spring class fail?", a: "Spring wraps the class in a Proxy. Calling this.method() jumps straight to the raw object and skips the proxy, so no transaction starts." }
     ],
   },
   {
     id: "oops-concurrency",
     group: "3. Advanced OOPS (L3)",
-    eyebrow: "OOPS 10 — CONCURRENT OBJECTS (L3)",
+    eyebrow: "OOPS 12 — CONCURRENT OBJECTS (L3)",
     title: "Thread-Safe OOP & Safe Publication",
-    subtitle: "Design lock-free and thread-safe classes at Staff level: Safe Publication, final-field freeze, Monitor confinement, and False Sharing.",
+    subtitle: "Build thread-safe classes cleanly: Safe Publication, Private Locks, Atomic operations, and False Sharing.",
     tag: "OOPS L3",
     boxes: [
-      { title: "Immutable Object", sub: "final fields -> zero locks!", accent: "#059669" },
-      { title: "Safe Publication", sub: "volatile / final / lock", accent: "#2563eb" },
-      { title: "False Sharing", sub: "64B CPU Cache Line Padding", accent: "#dc2626" },
+      { title: "Immutable Object", sub: "const/final -> no locks!", accent: "#059669" },
+      { title: "Private Lock", sub: "Hide mutex inside class", accent: "#2563eb" },
+      { title: "False Sharing", sub: "64B cache-line padding", accent: "#dc2626" },
     ],
-    summary: "<strong>Safe Publication:</strong> Simply storing a new object into a non-<code>volatile</code> shared field can expose a <em>partially constructed</em> object to another CPU core! Make classes thread-safe via: (1) <strong>Immutability</strong> (<code>final</code> fields get a JVM freeze barrier), (2) <strong>Confinement</strong> (private lock object, never lock on <code>this</code> or String literals!), or (3) <strong>Atomic CAS</strong>.",
-    tableHeaders: ["Staff-Level Pitfall", "Exact Solution"],
+    summary: "<strong>Safe Publication</strong> makes sure other threads never see a half-built object. Build thread-safe classes in this order: (1) Make objects <strong>Immutable</strong>, (2) Use <strong>Atomic</strong> compound methods (<code>tryPop</code>, <code>computeIfAbsent</code>), or (3) Hide a <strong>private mutex</strong>.",
+    tableHeaders: ["Concurrency Trap", "Simple Fix"],
     tableRows: [
-      ["Locking on 'this'", "External callers can lock on your object and deadlock you! Always use 'private final Object lock = new Object()'"],
-      ["Check-Then-Act Race", "if (!map.containsKey(k)) map.put(k, v) is NOT atomic even on ConcurrentHashMap! Use computeIfAbsent()."],
-      ["False Sharing", "Two threads updating adjacent AtomicLongs on the same 64-byte CPU cache line ping-pong L1 caches -> use @Contended / LongAdder."],
-      ["Immutable Snapshot", "Copy-on-Write or immutable Value Objects let readers run 100% lock-free."],
+      ["Exposing Internal Locks", "Always keep your mutex/lock private so outsiders cannot deadlock your class."],
+      ["Check-Then-Act Race", "Never split empty() and pop() across two calls—combine into one atomic tryPop()."],
+      ["False Sharing", "Two threads editing neighbor variables on the same 64B cache line slow down -> pad with alignas(64) / LongAdder."],
+      ["C++ volatile != atomic", "C++ volatile is NOT for threads! Always use std::atomic."],
     ],
-    code: `// Staff-grade thread-safe encapsulation: private lock + atomic ops
+    code: {
+      cpp: `// Staff-grade C++: 64B cache-line aligned atomic avoids False Sharing!
+struct AlignedCounter {
+  alignas(64) std::atomic<long long> count{0};
+  void inc() noexcept { count.fetch_add(1, std::memory_order_relaxed); }
+};`,
+      java: `// Staff-grade Java: LongAdder stripes counters to avoid contention!
 class Counter {
-  private final LongAdder count = new LongAdder(); // avoids CAS & false-sharing contention!
+  private final LongAdder count = new LongAdder();
   public void inc() { count.increment(); }
   public long get() { return count.sum(); }
 }`,
+      python: `import threading
+class Counter:
+    def __init__(self): self._lock, self._n = threading.Lock(), 0
+    def inc(self):
+        with self._lock: self._n += 1`,
+    },
     qa: [
-      { q: "Why is LongAdder up to 10x faster than AtomicLong under heavy write contention?", a: "AtomicLong causes all CPU cores to fight over a single 64-byte cache line via CAS retries. LongAdder stripes counters across per-thread cells and sums them only on read()." }
+      { q: "Why is LongAdder / cache-line padding much faster than a single shared atomic under heavy writes?", a: "With one atomic, all CPU cores fight over the same 64-byte cache line. Giving each thread its own cache-line-aligned counter removes that fight." }
     ],
   },
 ];

@@ -38,10 +38,10 @@ export const CHAPTER_LEVELS = {
   // CN (10)
   "cs-cn-osi": 1, "cs-cn-tcp-udp": 1, "cs-cn-http": 1, "cs-cn-tls": 2, "cs-cn-google": 1,
   "cs-cn-subnetting": 2, "cs-cn-dns": 1, "cs-cn-nat-proxy": 2, "cs-cn-security": 2, "cs-cn-sockets": 3,
-  // OOPS (10)
-  "oops-pillars": 1, "oops-constructors": 1, "oops-polymorphism": 1, "oops-abstract-interface": 1,
-  "oops-vtable": 2, "oops-copy-equality": 2, "oops-generics-variance": 2, "oops-cohesion-lod": 2,
-  "oops-double-dispatch": 3, "oops-concurrency": 3,
+  // OOPS (12: A-to-Z L1 -> L3)
+  "oops-class-object": 1, "oops-pillars": 1, "oops-constructors": 1, "oops-polymorphism": 1,
+  "oops-abstract-interface": 1, "oops-relationships": 1, "oops-vtable": 2, "oops-copy-equality": 2,
+  "oops-generics-variance": 2, "oops-cohesion-lod": 2, "oops-double-dispatch": 3, "oops-concurrency": 3,
 };
 
 export const CHAPTER_COMPANY_META = {
@@ -493,7 +493,12 @@ export const CHAPTER_COMPANY_META = {
     skim: ["HTTP Keep-Alive reuses TCP+TLS sockets across requests", "TCP_NODELAY disables Nagle's 40ms small-packet stall", "Always add Random Jitter to Exponential Backoff (prevents retry storms)"],
   },
 
-  /* ==================== OOPS (10: L1 -> L3) ==================== */
+  /* ==================== OOPS (12: A-to-Z L1 -> L3) ==================== */
+  "oops-class-object": {
+    companies: ["Amazon", "Microsoft", "Google"],
+    focus: "True A-to-Z warm-up — Class vs Object, Stack vs Heap, 'this' pointer, static vs instance, and sizeof(EmptyClass) == 1.",
+    skim: ["Class = blueprint (0 object RAM); Object = real instance in memory", "'this' is a hidden pointer to the calling object (unavailable in static methods)", "static members belong to the class (1 shared copy for all objects)"],
+  },
   "oops-pillars": {
     companies: ["Amazon", "Microsoft", "Google"],
     focus: "SDE-1 warm-up — explain Encapsulation vs Abstraction with real code invariants, not textbook slogans.",
@@ -513,6 +518,11 @@ export const CHAPTER_COMPANY_META = {
     companies: ["Amazon", "Microsoft", "Uber"],
     focus: "Know Diamond Problem resolution (default interface override / C++ virtual inheritance) & Composition over Inheritance.",
     skim: ["Interface = multiple CAN-DO roles; Abstract Class = shared state", "Diamond conflict in Java default methods forces explicit override", "Composition wraps via interface -> immune to fragile base class"],
+  },
+  "oops-relationships": {
+    companies: ["Amazon", "Microsoft", "Uber"],
+    focus: "Core LLD vocabulary — distinguish Association (USES-A), Aggregation (weak HAS-A), Composition (strong PART-OF), and IS-A.",
+    skim: ["Aggregation: child survives if parent is deleted (Team -> Player)", "Composition: child dies with parent (House -> Room)", "C++: value/unique_ptr = Composition; non-owning ptr/ref = Aggregation"],
   },
   "oops-vtable": {
     companies: ["Rubrik", "Google", "Microsoft"],

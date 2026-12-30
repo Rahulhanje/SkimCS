@@ -37,8 +37,11 @@ export default function SkimCsApp() {
                 <button id="btn-mode-interactive" className="mode-btn active" title="Interactive Simulator (M)">
                   Sim
                 </button>
-                <button id="btn-mode-read" className="mode-btn" title="Interview Read Mode (M)">
-                  Read
+                <button id="btn-mode-theory" className="mode-btn" title="Deep Interview Theory (M)">
+                  Theory
+                </button>
+                <button id="btn-mode-revision" className="mode-btn" title="Quick Revision Sheet (M)">
+                  Revision
                 </button>
               </div>
               <button id="btn-anim-toggle" className="tool-btn ghost" title="Toggle motion animations">
@@ -198,19 +201,19 @@ export default function SkimCsApp() {
           <button className="track-card" data-open-track="oops">
             <div className="track-card-top">
               <span className="track-pill">TRACK 07 · OOPS</span>
-              <span className="track-card-count">10 Sheets · L1 → L3</span>
+              <span className="track-card-count">12 Sheets · A→Z (L1 → L3)</span>
             </div>
             <h2>OOPS (Basic → Advanced)</h2>
             <p>
-              4 Pillars, Constructors &amp; Binding, Abstract vs Interface, vtable Memory Layout, Copy &amp;
-              equals/hashCode, Generics/PECS, Law of Demeter, Double Dispatch/Proxies &amp; Thread-Safe OOP.
+              Class &amp; Object basics, 4 Pillars, Constructors, Binding, Abstract vs Interface, Relationships,
+              vtable Layout, Copy/Move, Generics/PECS, Clean OOP, Double Dispatch &amp; Thread-Safe OOP.
             </p>
             <div className="track-prog-wrap">
               <div className="track-prog-bar">
                 <div className="track-prog-fill" id="home-prog-oops"></div>
               </div>
               <span className="track-prog-label" id="home-prog-oops-txt">
-                0 / 10 completed
+                0 / 12 completed
               </span>
             </div>
             <div className="track-card-foot">Open OOPS Sheets →</div>

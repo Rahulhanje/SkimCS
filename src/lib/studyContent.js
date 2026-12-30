@@ -1,3 +1,5 @@
+import { renderCodeBlock, bindCodeBlock } from "./codeBlock.js";
+
 // Curated world-class LLD & HLD resources
 const RES = {
   refGuru: { title: "Refactoring.Guru — Design Patterns", meta: "REFACTORING.GURU", desc: "Best visual catalog of all 22 GoF patterns, UML, and multi-language code.", url: "https://refactoring.guru/design-patterns" },
@@ -948,8 +950,6 @@ export function renderReadMode(container, concept, study) {
     `;
   }
 
-  const escCode = data.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
   container.innerHTML = `
     <div class="read-card">
       <h2>Core Theory &amp; Interview Mental Model <span class="read-tag">READ MODE</span></h2>
@@ -960,10 +960,7 @@ export function renderReadMode(container, concept, study) {
 
     <div class="read-card">
       <h2>Interview-Ready Code / Contract <span class="read-tag">REFERENCE CODE</span></h2>
-      <div class="read-code-wrap">
-        <button class="copy-code-btn" id="btn-copy-code">Copy</button>
-        <pre class="read-code">${escCode}</pre>
-      </div>
+      ${renderCodeBlock(data.code, "study-code")}
     </div>
 
     ${
@@ -1002,12 +999,5 @@ export function renderReadMode(container, concept, study) {
     </div>
   `;
 
-  const copyBtn = document.getElementById("btn-copy-code");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard?.writeText(data.code);
-      copyBtn.textContent = "Copied!";
-      setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
-    });
-  }
+  bindCodeBlock(container, data.code, "study-code");
 }

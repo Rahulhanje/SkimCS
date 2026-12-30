@@ -1,4 +1,5 @@
 import { el, createSvg, setMetrics } from "../svgUtils.js";
+import { renderCodeBlock, bindCodeBlock } from "../codeBlock.js";
 
 const LC = (slug) => `https://leetcode.com/problems/${slug}/`;
 
@@ -709,7 +710,6 @@ function renderProblemList(container, problems, onToggle) {
 }
 
 export function renderDsaReadMode(container, p) {
-  const escCode = p.template.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   container.innerHTML = `
     <div class="read-card">
       <h2>How to Spot This Pattern in 30 Seconds <span class="read-tag">RECOGNITION</span></h2>
@@ -724,10 +724,7 @@ export function renderDsaReadMode(container, p) {
 
     <div class="read-card">
       <h2>Reusable Interview Code Template <span class="read-tag">TEMPLATE</span></h2>
-      <div class="read-code-wrap">
-        <button class="copy-code-btn" id="btn-copy-code">Copy</button>
-        <pre class="read-code">${escCode}</pre>
-      </div>
+      ${renderCodeBlock(p.template, "dsa-code")}
     </div>
 
     <div class="read-card">
@@ -737,12 +734,5 @@ export function renderDsaReadMode(container, p) {
   `;
 
   renderProblemList(document.getElementById("dsa-read-lc"), p.problems);
-  const copyBtn = document.getElementById("btn-copy-code");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard?.writeText(p.template);
-      copyBtn.textContent = "Copied!";
-      setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
-    });
-  }
+  bindCodeBlock(container, p.template, "dsa-code");
 }
