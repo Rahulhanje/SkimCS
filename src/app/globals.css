@@ -16,8 +16,8 @@
   --vermilion: #dc2626;
   --plum: #7c3aed;
 
-  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
+  --font-display: var(--font-space-grotesk), "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-mono), "IBM Plex Mono", "JetBrains Mono", Consolas, monospace;
 
   --radius-sm: 4px;
   --radius-md: 8px;
