@@ -57,7 +57,8 @@ import { STUDY_CONTENT, renderReadMode } from "./studyContent.js";
 import { DSA_PATTERNS, createDsaPatternConcept, renderDsaReadMode } from "./dsa/dsaPatterns.js";
 import { createGodModeDsaConcept, renderGodModeReadMode } from "./dsa/godMode.js";
 import { CS_TOPICS, createCsTopicConcept, renderCsReadMode } from "./cs/csCore.js";
-import { COMPANY_LIST, getCompanyMeta } from "./companyTags.js";
+import { OOPS_TOPICS } from "./cs/oopsTopics.js";
+import { COMPANY_LIST, LEVEL_LIST, getCompanyMeta } from "./companyTags.js";
 
 export function initSkimCs() {
   const dom = {
@@ -73,6 +74,7 @@ export function initSkimCs() {
     sidebarHeading: document.getElementById("sidebar-heading"),
     progressText: document.getElementById("progress-text"),
     sidebarProgFill: document.getElementById("sidebar-prog-fill"),
+    levelFilterBar: document.getElementById("level-filter-bar"),
     companyFilterBar: document.getElementById("company-filter-bar"),
     syllabusList: document.getElementById("syllabus-list"),
     btnMarkComplete: document.getElementById("btn-mark-complete"),
@@ -261,9 +263,21 @@ export function initSkimCs() {
         })),
       },
     ],
+    oops: [
+      "1. Core OOPS (L1)",
+      "2. Intermediate OOPS (L2)",
+      "3. Advanced OOPS (L3)",
+    ].map((group) => ({
+      group,
+      items: OOPS_TOPICS.filter((t) => t.group === group).map((t) => ({
+        id: t.id,
+        label: t.title,
+        factory: (c) => createCsTopicConcept(c, t),
+      })),
+    })),
   };
 
-  const ALL_TRACKS = ["lld", "hld", "dsa", "dbms", "os", "cn"];
+  const ALL_TRACKS = ["lld", "hld", "dsa", "dbms", "os", "cn", "oops"];
   const COMPLETED_KEY = "skimcs_completed_chapters_v1";
   const DSA_SOLVED_KEY = "skimcs_dsa_solved_v1";
   const NAV_STATE_KEY = "skimcs_nav_state_v1";
@@ -300,6 +314,7 @@ export function initSkimCs() {
   const completed = loadCompleted();
   let activeTrack = "home";
   let activeCompanyFilter = "All";
+  let activeLevelFilter = "All";
   let activeConcept = null;
   let isPaused = false;
   let animationsEnabled = true;
@@ -321,10 +336,13 @@ export function initSkimCs() {
     } catch {}
   }
 
+  const LEVEL_TEXT = { 1: "L1 · Junior / SDE-1", 2: "L2 · SDE-2", 3: "L3 · SDE-3+" };
+
   function renderCompanyTags(conceptId) {
     if (!dom.companyTagsRow) return;
     const meta = getCompanyMeta(conceptId);
     dom.companyTagsRow.innerHTML = `
+      <span class="lvl-badge lvl-${meta.level}">${LEVEL_TEXT[meta.level] || "L2"}</span>
       <span class="co-label">Asked Frequently:</span>
       ${meta.companies.map((c) => `<span class="co-badge ${c}">${c}</span>`).join("")}
       <span class="co-focus-note">— ${meta.focus}</span>
@@ -345,7 +363,10 @@ export function initSkimCs() {
       skimEl.innerHTML = `
         <div class="skim-banner-head">
           <span class="skim-title">60-Second Interview Skim Sheet</span>
-          <div>${meta.companies.map((c) => `<span class="co-badge ${c}" style="margin-left:4px">${c}</span>`).join("")}</div>
+          <div>
+            <span class="lvl-badge lvl-${meta.level}">${LEVEL_TEXT[meta.level] || "L2"}</span>
+            ${meta.companies.map((c) => `<span class="co-badge ${c}" style="margin-left:4px">${c}</span>`).join("")}
+          </div>
         </div>
         <ul class="guide-list">${meta.skim.map((s) => `<li><strong>${s}</strong></li>`).join("")}</ul>
       `;
@@ -427,6 +448,19 @@ export function initSkimCs() {
     if (activeTrack !== "home") renderSidebar();
   }
 
+  function renderLevelFilterBar() {
+    if (!dom.levelFilterBar) return;
+    dom.levelFilterBar.innerHTML = LEVEL_LIST.map(
+      (lv) => `<button class="cf-pill ${activeLevelFilter === lv.id ? "active" : ""}" data-lv="${lv.id}">${lv.label}</button>`
+    ).join("");
+    dom.levelFilterBar.querySelectorAll(".cf-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeLevelFilter = b.dataset.lv;
+        renderSidebar();
+      });
+    });
+  }
+
   function renderCompanyFilterBar() {
     if (!dom.companyFilterBar) return;
     dom.companyFilterBar.innerHTML = COMPANY_LIST.map(
@@ -441,6 +475,7 @@ export function initSkimCs() {
   }
 
   function renderSidebar() {
+    renderLevelFilterBar();
     renderCompanyFilterBar();
     const groups = SYLLABUS[activeTrack];
     if (!groups) return;
@@ -451,12 +486,13 @@ export function initSkimCs() {
     dom.progressText.textContent = `${doneCount}/${allItems.length} (${pct}%)`;
     if (dom.sidebarProgFill) dom.sidebarProgFill.style.width = `${pct}%`;
 
-    let num = 0;
     dom.syllabusList.innerHTML = groups
       .map((grp) => {
         const visibleItems = grp.items.filter((item) => {
-          if (activeCompanyFilter === "All") return true;
-          return getCompanyMeta(item.id).companies.includes(activeCompanyFilter);
+          const meta = getCompanyMeta(item.id);
+          const coOk = activeCompanyFilter === "All" || meta.companies.includes(activeCompanyFilter);
+          const lvOk = activeLevelFilter === "All" || String(meta.level) === activeLevelFilter;
+          return coOk && lvOk;
         });
         if (!visibleItems.length) return "";
         return `
@@ -465,14 +501,14 @@ export function initSkimCs() {
           <div class="syllabus-items">
             ${visibleItems
               .map((item) => {
-                num++;
                 const isAct = activeConcept && activeConcept.id === item.id;
                 const isDone = completed.has(item.id);
+                const lvl = getCompanyMeta(item.id).level;
                 return `
                   <div class="syllabus-row">
                     <button class="item-done-toggle ${isDone ? "done" : ""}" data-check="${item.id}" title="Toggle completed" aria-label="Mark ${item.label} completed">✓</button>
                     <button class="syllabus-item ${isAct ? "active" : ""}" data-id="${item.id}">
-                      <span class="item-num">${String(num).padStart(2, "0")}</span>
+                      <span class="lvl-badge lvl-${lvl}" title="${LEVEL_TEXT[lvl]}">L${lvl}</span>
                       <span>${item.label}</span>
                     </button>
                   </div>

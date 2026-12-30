@@ -194,6 +194,27 @@ export default function SkimCsApp() {
             </div>
             <div className="track-card-foot">Open CN Sheets →</div>
           </button>
+
+          <button className="track-card" data-open-track="oops">
+            <div className="track-card-top">
+              <span className="track-pill">TRACK 07 · OOPS</span>
+              <span className="track-card-count">10 Sheets · L1 → L3</span>
+            </div>
+            <h2>OOPS (Basic → Advanced)</h2>
+            <p>
+              4 Pillars, Constructors &amp; Binding, Abstract vs Interface, vtable Memory Layout, Copy &amp;
+              equals/hashCode, Generics/PECS, Law of Demeter, Double Dispatch/Proxies &amp; Thread-Safe OOP.
+            </p>
+            <div className="track-prog-wrap">
+              <div className="track-prog-bar">
+                <div className="track-prog-fill" id="home-prog-oops"></div>
+              </div>
+              <span className="track-prog-label" id="home-prog-oops-txt">
+                0 / 10 completed
+              </span>
+            </div>
+            <div className="track-card-foot">Open OOPS Sheets →</div>
+          </button>
         </div>
       </section>
 
@@ -212,6 +233,7 @@ export default function SkimCsApp() {
             <div className="sidebar-prog-bar">
               <div className="sidebar-prog-fill" id="sidebar-prog-fill"></div>
             </div>
+            <div className="company-filter-bar" id="level-filter-bar" aria-label="Filter by seniority level"></div>
             <div className="company-filter-bar" id="company-filter-bar" aria-label="Filter by company"></div>
           </div>
           <div className="sidebar-scroll" id="syllabus-list"></div>

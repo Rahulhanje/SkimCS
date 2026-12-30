@@ -1,7 +1,48 @@
-// Authentic FAANG & Big-Tech Company Frequency Tags + 60-Second Skim Bullets
-// Covers all 73 chapters across LLD (20), HLD (21), DSA (17), and CS Core (15)
+// Authentic FAANG & Big-Tech Company Frequency Tags + L1/L2/L3 Seniority Levels + 60-Second Skim Bullets
+// Level 1 = Junior / SDE-1 | Level 2 = Mid / SDE-2 | Level 3 = Senior / SDE-3+
 
 export const COMPANY_LIST = ["All", "Google", "Amazon", "Microsoft", "Rubrik", "Meta", "Uber"];
+export const LEVEL_LIST = [
+  { id: "All", label: "All Levels" },
+  { id: "1", label: "L1 · SDE-1" },
+  { id: "2", label: "L2 · SDE-2" },
+  { id: "3", label: "L3 · SDE-3+" },
+];
+
+export const CHAPTER_LEVELS = {
+  // LLD (20)
+  "lld-oop-uml": 1, "lld-solid": 1, "lld-singleton-factory": 1, "lld-builder-prototype": 1,
+  "lld-structural-1": 2, "lld-structural-2": 1, "lld-behavioral-1": 1, "lld-behavioral-2": 2,
+  "lld-concurrency": 3, "lld-parking-lot": 1, "lld-elevator": 2, "lld-vending-machine": 1,
+  "lld-lru-cache": 2, "lld-bookmyshow": 2, "lld-splitwise": 2, "lld-logger": 2,
+  "lld-board-game": 1, "lld-rate-limiter": 3, "lld-pubsub": 3, "lld-atm": 2,
+  // HLD (21)
+  "load-balancer": 1, "caching": 1, "rate-limiter": 2, "hld-consistent-hashing": 2,
+  "hld-sharding-replication": 2, "hld-storage-engines": 3, "hld-kafka": 2, "hld-cdn-dns": 1,
+  "hld-protocols": 1, "hld-snowflake-bloom": 2, "hld-cap": 2, "hld-raft": 3,
+  "hld-saga-2pc": 3, "hld-url-shortener": 1, "hld-whatsapp": 2, "hld-twitter": 2,
+  "hld-uber": 3, "hld-netflix": 2, "hld-typeahead": 2, "hld-web-crawler": 3, "hld-payment-system": 3,
+  // DSA (17)
+  "dsa-two-pointers": 1, "dsa-sliding-window": 1, "dsa-fast-slow": 1, "dsa-prefix-sum": 1,
+  "dsa-hashmap": 1, "dsa-binary-search": 2, "dsa-monotonic-stack": 2, "dsa-linked-list": 1,
+  "dsa-trees": 1, "dsa-graphs": 2, "dsa-shortest-path": 3, "dsa-heaps": 2,
+  "dsa-backtracking": 2, "dsa-dp": 3, "dsa-greedy-intervals": 2, "dsa-trie-bits": 3, "dsa-god-mode": 2,
+  // DBMS (10)
+  "cs-dbms-acid": 1, "cs-dbms-indexing": 1, "cs-dbms-normalization": 1, "cs-dbms-locks": 2,
+  "cs-dbms-sql": 1, "cs-dbms-wal": 3, "cs-dbms-optimizer": 2, "cs-dbms-keys-views": 1,
+  "cs-dbms-nosql": 2, "cs-dbms-pooling": 3,
+  // OS (10)
+  "cs-os-process-thread": 1, "cs-os-scheduling": 1, "cs-os-deadlock": 1, "cs-os-sync": 2,
+  "cs-os-memory": 2, "cs-os-ipc": 2, "cs-os-alloc-gc": 3, "cs-os-filesystems": 3,
+  "cs-os-syscalls": 2, "cs-os-epoll": 3,
+  // CN (10)
+  "cs-cn-osi": 1, "cs-cn-tcp-udp": 1, "cs-cn-http": 1, "cs-cn-tls": 2, "cs-cn-google": 1,
+  "cs-cn-subnetting": 2, "cs-cn-dns": 1, "cs-cn-nat-proxy": 2, "cs-cn-security": 2, "cs-cn-sockets": 3,
+  // OOPS (10)
+  "oops-pillars": 1, "oops-constructors": 1, "oops-polymorphism": 1, "oops-abstract-interface": 1,
+  "oops-vtable": 2, "oops-copy-equality": 2, "oops-generics-variance": 2, "oops-cohesion-lod": 2,
+  "oops-double-dispatch": 3, "oops-concurrency": 3,
+};
 
 export const CHAPTER_COMPANY_META = {
   /* ==================== LLD (20) ==================== */
@@ -451,12 +492,65 @@ export const CHAPTER_COMPANY_META = {
     focus: "Production microservice resilience: Keep-Alive pooling, TCP_NODELAY, Exponential Backoff + Jitter, Circuit Breakers.",
     skim: ["HTTP Keep-Alive reuses TCP+TLS sockets across requests", "TCP_NODELAY disables Nagle's 40ms small-packet stall", "Always add Random Jitter to Exponential Backoff (prevents retry storms)"],
   },
+
+  /* ==================== OOPS (10: L1 -> L3) ==================== */
+  "oops-pillars": {
+    companies: ["Amazon", "Microsoft", "Google"],
+    focus: "SDE-1 warm-up — explain Encapsulation vs Abstraction with real code invariants, not textbook slogans.",
+    skim: ["Encapsulation hides mutable state (protects invariants)", "Abstraction hides HOW behind a clean interface", "Polymorphism kills switch/if-else chains via dynamic dispatch"],
+  },
+  "oops-constructors": {
+    companies: ["Amazon", "Microsoft"],
+    focus: "Classic trap: calling an overridable method from a Base constructor sees uninitialized Subclass fields (null/0).",
+    skim: ["Order: Static -> Parent ctor -> Child fields -> Child ctor", "Never leak 'this' or call overridable methods inside a constructor", "Prefer private final fields for safe immutability"],
+  },
+  "oops-polymorphism": {
+    companies: ["Amazon", "Microsoft", "Google"],
+    focus: "Distinguish Compile-Time Overloading (ref type) from Runtime Overriding (heap object) + Static Method Hiding.",
+    skim: ["Overloading = compile-time; Overriding = runtime vtable", "Fields & static methods are NEVER polymorphic (bind to ref type)", "Overriding can widen visibility & narrow checked exceptions only"],
+  },
+  "oops-abstract-interface": {
+    companies: ["Amazon", "Microsoft", "Uber"],
+    focus: "Know Diamond Problem resolution (default interface override / C++ virtual inheritance) & Composition over Inheritance.",
+    skim: ["Interface = multiple CAN-DO roles; Abstract Class = shared state", "Diamond conflict in Java default methods forces explicit override", "Composition wraps via interface -> immune to fragile base class"],
+  },
+  "oops-vtable": {
+    companies: ["Rubrik", "Google", "Microsoft"],
+    focus: "Rubrik & Microsoft C++/JVM deep-dive — object vptr -> vtable layout, virtual destructors, and JIT devirtualization.",
+    skim: ["Every polymorphic object carries a vptr -> shared class vtable", "C++: ALWAYS make base destructor virtual to prevent subclass leaks", "Constructors can't be virtual because vptr isn't set yet"],
+  },
+  "oops-copy-equality": {
+    companies: ["Amazon", "Microsoft", "Rubrik", "Google"],
+    focus: "HashMap equals()/hashCode() contract, mutable key bugs, defensive copying, and C++ std::move.",
+    skim: ["a.equals(b) MUST imply a.hashCode() == b.hashCode()", "Mutating a key inside a HashMap makes it permanently unfindable", "Defensive copy mutable List/Date fields in ctor AND getters"],
+  },
+  "oops-generics-variance": {
+    companies: ["Google", "Microsoft", "Amazon"],
+    focus: "Why List<Dog> is NOT a List<Animal>, PECS (? extends vs ? super), and Java Type Erasure vs C++/C#.",
+    skim: ["PECS: Producer Extends (read), Consumer Super (write)", "Java Generics are invariant & erased at runtime (no new T())", "Java Arrays are covariant -> runtime ArrayStoreException risk"],
+  },
+  "oops-cohesion-lod": {
+    companies: ["Amazon", "Uber", "Microsoft"],
+    focus: "Distinguishes SDE-2 from SDE-1: Tell Don't Ask, Law of Demeter, fixing Anemic Domain Models & Feature Envy.",
+    skim: ["Law of Demeter: kill train wrecks like a.getB().getC().run()", "Tell, Don't Ask: put order.ship() inside Order, not Service", "Constructor DI beats Service Locator for testability"],
+  },
+  "oops-double-dispatch": {
+    companies: ["Google", "Rubrik", "Microsoft"],
+    focus: "SDE-3+ deep-dive — Single vs Double Dispatch (Visitor Pattern) and Spring @Transactional self-invocation proxy bug.",
+    skim: ["Java/C++ only dispatch dynamically on 'this' (Single Dispatch)", "Visitor bounces a.accept(v) -> v.visitA(this) for Double Dispatch", "Calling this.txMethod() bypasses Spring's Dynamic Proxy!"],
+  },
+  "oops-concurrency": {
+    companies: ["Rubrik", "Google", "Uber", "Meta"],
+    focus: "Staff/SDE-3 favorite — Safe Publication, private lock objects, ConcurrentHashMap computeIfAbsent, and False Sharing.",
+    skim: ["Never lock on 'this' -> use private final Object lock", "final fields get a JVM freeze barrier for Safe Publication", "LongAdder beats AtomicLong by eliminating 64B cache-line false sharing"],
+  },
 };
 
 export function getCompanyMeta(id) {
-  return CHAPTER_COMPANY_META[id] || {
+  const base = CHAPTER_COMPANY_META[id] || {
     companies: ["Google", "Amazon", "Microsoft"],
     focus: "Core big-tech interview concept.",
     skim: [],
   };
+  return { ...base, level: CHAPTER_LEVELS[id] || 2 };
 }
