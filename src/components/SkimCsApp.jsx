@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { initSysViz } from "../lib/bootApp";
+import { initSkimCs } from "../lib/bootApp";
 
-export default function SysVizApp() {
+export default function SkimCsApp() {
   useEffect(() => {
-    const cleanup = initSysViz();
+    const cleanup = initSkimCs();
     return () => {
       if (typeof cleanup === "function") cleanup();
     };
@@ -20,10 +20,10 @@ export default function SysVizApp() {
             <button id="btn-sidebar-toggle" className="tool-btn ghost mobile-only" aria-label="Toggle syllabus">
               Menu
             </button>
-            <a href="#" className="wordmark" aria-label="sysviz home" title="Back to Home">
+            <a href="#" className="wordmark" aria-label="SkimCS home" title="Back to Home">
               <span className="wordmark-mark" aria-hidden="true"></span>
               <span>
-                sysviz<span className="wordmark-dot">.</span>
+                SkimCS<span className="wordmark-dot">.</span>
               </span>
             </a>
           </div>

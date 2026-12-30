@@ -1,5 +1,5 @@
-import SysVizApp from "../components/SysVizApp";
+import SkimCsApp from "../components/SkimCsApp";
 
 export default function HomePage() {
-  return <SysVizApp />;
+  return <SkimCsApp />;
 }

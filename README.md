@@ -1,4 +1,4 @@
-# sysviz.
+# SkimCS.
 
 Interactive visual interview preparation workbench built with **Next.js 15 (App Router)** and **React 19** — covering **88 chapters** across **6 tracks**:
 

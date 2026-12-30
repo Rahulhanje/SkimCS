@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "sysviz — Interactive LLD, HLD, DSA & CS Fundamentals",
+  title: "SkimCS — Interactive LLD, HLD, DSA & CS Fundamentals",
   description:
     "Visual interview preparation workbench covering 88 chapters across LLD, HLD, DSA Patterns (162 LeetCode), DBMS, OS, and Computer Networks.",
 };

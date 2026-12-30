@@ -59,7 +59,7 @@ import { createGodModeDsaConcept, renderGodModeReadMode } from "./dsa/godMode.js
 import { CS_TOPICS, createCsTopicConcept, renderCsReadMode } from "./cs/csCore.js";
 import { COMPANY_LIST, getCompanyMeta } from "./companyTags.js";
 
-export function initSysViz() {
+export function initSkimCs() {
   const dom = {
     wordmark: document.querySelector(".wordmark"),
     homeView: document.getElementById("home-view"),
@@ -264,10 +264,24 @@ export function initSysViz() {
   };
 
   const ALL_TRACKS = ["lld", "hld", "dsa", "dbms", "os", "cn"];
-  const COMPLETED_KEY = "sysviz_completed_chapters_v1";
-  const DSA_SOLVED_KEY = "sysviz_dsa_solved_v1";
-  const NAV_STATE_KEY = "sysviz_nav_state_v1";
-  const THEME_KEY = "sysviz_theme_v1";
+  const COMPLETED_KEY = "skimcs_completed_chapters_v1";
+  const DSA_SOLVED_KEY = "skimcs_dsa_solved_v1";
+  const NAV_STATE_KEY = "skimcs_nav_state_v1";
+  const THEME_KEY = "skimcs_theme_v1";
+
+  // Seamless 1-time migration from old sysviz_* localStorage keys
+  [
+    ["sysviz_completed_chapters_v1", COMPLETED_KEY],
+    ["sysviz_dsa_solved_v1", DSA_SOLVED_KEY],
+    ["sysviz_nav_state_v1", NAV_STATE_KEY],
+    ["sysviz_theme_v1", THEME_KEY],
+  ].forEach(([oldK, newK]) => {
+    try {
+      if (!localStorage.getItem(newK) && localStorage.getItem(oldK)) {
+        localStorage.setItem(newK, localStorage.getItem(oldK));
+      }
+    } catch {}
+  });
 
   const loadCompleted = () => {
     try { return new Set(JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]")); } catch { return new Set(); }

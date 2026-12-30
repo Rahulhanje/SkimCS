@@ -552,9 +552,12 @@ return xor;`,
 ];
 
 // LocalStorage persistence for solved LeetCode problems
-const STORAGE_KEY = "sysviz_dsa_solved_v1";
+const STORAGE_KEY = "skimcs_dsa_solved_v1";
 function loadSolved() {
-  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); } catch { return new Set(); }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("sysviz_dsa_solved_v1") || "[]";
+    return new Set(JSON.parse(raw));
+  } catch { return new Set(); }
 }
 function saveSolved(set) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); } catch {}

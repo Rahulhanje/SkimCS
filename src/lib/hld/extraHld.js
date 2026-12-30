@@ -223,7 +223,7 @@ export function createSnowflakeBloomConcept(ctx) {
    HLD 19: Typeahead / Search Autocomplete (Trie + Top-K)
    ============================================================ */
 export function createTypeaheadConcept(ctx) {
-  const DATA = { s: ["system design", "spotify", "stripe"], sy: ["system design", "sync lock", "sysviz"], sys: ["system design", "sysviz", "syscall"] };
+  const DATA = { s: ["skimcs", "system design", "stripe"], sy: ["system design", "sync lock", "skimcs"], sys: ["system design", "syscall", "sysadmin"] };
   let state = { prefix: "sy" };
 
   function render() {
